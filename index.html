@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Electric Scooty AI Sales Agent</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f3f6fa;color:#182334}
+header{background:#10233f;color:white;padding:20px 24px}header h1{margin:0;font-size:24px}header p{margin:8px 0 0;color:#c9d6e7}
+nav{display:flex;gap:8px;flex-wrap:wrap;padding:12px;background:#fff;box-shadow:0 2px 8px #0001}
+nav button,.primary{border:0;border-radius:8px;padding:11px 15px;background:#137a55;color:white;font-weight:bold;cursor:pointer}
+nav button{background:#e9eff5;color:#20334b}nav button.active{background:#137a55;color:white}
+main{max-width:1100px;margin:22px auto;padding:0 16px}.card{background:white;border-radius:12px;padding:18px;margin:12px 0;box-shadow:0 3px 12px #0000000a}
+h2{margin-top:0}input,textarea,select{width:100%;padding:11px;margin:6px 0;border:1px solid #ccd5df;border-radius:8px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.stat{background:#eaf5ef;padding:18px;border-radius:10px}.stat strong{font-size:26px;display:block}
+table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;padding:10px;border-bottom:1px solid #e4e9ef}th{background:#f3f6fa}
+.table-wrap{overflow:auto}.danger{background:#b93838;color:white;border:0;border-radius:6px;padding:8px;cursor:pointer}.hidden{display:none}.small{font-size:13px;color:#627186}
+.chat{background:#f4f7fb;border-radius:10px;padding:12px;height:260px;overflow:auto;margin-bottom:10px}.msg{padding:10px;border-radius:10px;margin:8px;max-width:85%}.bot{background:#e3f2e8}.user{background:#dce8fa;margin-left:auto}
+footer{text-align:center;color:#69798b;padding:20px}
+</style>
+</head>
+<body>
+<header><h1>🛵 Electric Scooty AI Sales Agent</h1><p>Parts • Customers • Orders • AI Sales Dashboard</p></header>
+<nav><button class="active" onclick="show('dashboard',this)">Dashboard</button><button onclick="show('parts',this)">Parts Catalog</button><button onclick="show('chat',this)">AI Chat Demo</button><button onclick="show('settings',this)">Integrations</button></nav>
+<main>
+<section id="dashboard">
+<div class="card"><h2>Dashboard</h2><p>Welcome! Add your electric scooty parts to start building your sales catalog.</p><div class="grid">
+<div class="stat"><strong id="partCount">0</strong>Parts listed</div><div class="stat"><strong id="stockCount">0</strong>Total stock units</div><div class="stat"><strong id="orderCount">0</strong>Orders (starter)</div></div></div>
+<div class="card"><h2>Next steps</h2><ol><li>Add products and prices in Parts Catalog.</li><li>Connect an AI API in a later setup step.</li><li>Configure official messaging integrations.</li></ol><p class="small">This starter page stores catalog data in this browser only. It is not yet a cloud database.</p></div>
+</section>
+<section id="parts" class="hidden">
+<div class="card"><h2>Add a part</h2><div class="grid"><div><label>Part number</label><input id="pn" placeholder="e.g. ES-001"></div><div><label>Part name</label><input id="name" placeholder="Brake lever"></div><div><label>Compatible model</label><input id="model" placeholder="Scooty model"></div><div><label>Price (PKR)</label><input id="price" type="number" min="0" placeholder="0"></div><div><label>Stock quantity</label><input id="stock" type="number" min="0" placeholder="0"></div></div><button class="primary" onclick="addPart()">Add part</button></div>
+<div class="card"><h2>Parts Catalog</h2><div class="table-wrap"><table><thead><tr><th>Part No.</th><th>Name</th><th>Model</th><th>Price (PKR)</th><th>Stock</th><th>Action</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+</section>
+<section id="chat" class="hidden"><div class="card"><h2>AI Chat Demo</h2><div class="chat" id="chatbox"><div class="msg bot">Assalam-o-alaikum! This is a sample chat interface. Real AI replies will be connected later.</div></div><div class="grid"><input id="chatInput" placeholder="Type a sample message..."><button class="primary" onclick="sendMsg()">Send</button></div><p class="small">Demo only — no AI API is connected yet.</p></div></section>
+<section id="settings" class="hidden"><div class="card"><h2>Platform integrations</h2><p>These channels are not connected yet. Connection requires official access, API setup, and credentials.</p><ul><li>WhatsApp Business API — Setup required</li><li>Facebook Messenger — Setup required</li><li>Instagram Messaging — Setup required</li><li>Website chat — Setup required</li><li>Email — Setup required</li></ul><p class="small">Never paste API keys or passwords into a public repository. We will configure secure server-side storage later.</p></div></section>
+</main><footer>Electric Scooty AI Sales Agent • Starter version</footer>
+<script>
+let parts=JSON.parse(localStorage.getItem('scootyParts')||'[]');
+function save(){localStorage.setItem('scootyParts',JSON.stringify(parts));render()}
+function render(){document.getElementById('rows').innerHTML=parts.map((p,i)=>`<tr><td>${esc(p.pn)}</td><td>${esc(p.name)}</td><td>${esc(p.model)}</td><td>${Number(p.price).toLocaleString()}</td><td>${p.stock}</td><td><button class="danger" onclick="delPart(${i})">Remove</button></td></tr>`).join('');document.getElementById('partCount').textContent=parts.length;document.getElementById('stockCount').textContent=parts.reduce((a,p)=>a+Number(p.stock),0)}
+function addPart(){let p={pn:pn.value.trim(),name:name.value.trim(),model:model.value.trim(),price:price.value,stock:stock.value};if(!p.pn||!p.name||p.price===''||p.stock===''){alert('Please fill Part No, Name, Price and Stock.');return}if(parts.some(x=>x.pn.toLowerCase()===p.pn.toLowerCase())){alert('This part number already exists.');return}parts.push(p);save();pn.value=name.value=model.value=price.value=stock.value='';}
+function delPart(i){if(confirm('Remove this part?')){parts.splice(i,1);save()}}
+function show(id,b){document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active')}
+function sendMsg(){let v=chatInput.value.trim();if(!v)return;let box=document.getElementById('chatbox');box.innerHTML+=`<div class="msg user">${esc(v)}</div><div class="msg bot">Demo received. A real AI response will be enabled after the API is configured.</div>`;chatInput.value='';box.scrollTop=box.scrollHeight}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+render();
+</script>
+</body></html>
